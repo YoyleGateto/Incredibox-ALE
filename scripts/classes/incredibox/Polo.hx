@@ -47,7 +47,7 @@ class Polo extends CoolSprite {
 	
 	public function playBeat(num) {
 		playAnimation("beat" + (num > 0 ? "2" : "1"), true);
-		playSound("beat" + (num > 0 ? "2" : "1"), 1);
+		playSound("beat" + (num > 0 ? "2" : "1"), 1);//"
 	}
 	
 	override function new(X:Float = 0.0, Y:Float = 0.0, Polo:String = "test")
@@ -58,7 +58,7 @@ class Polo extends CoolSprite {
 		
 	}
 
-	override function update(?elapsed) {
+	override function update(elapsed:Float) {
 		if (!ignorePoloSlots) {
 			if (enabled) {
 				if (poloSlot == null) {
@@ -106,13 +106,13 @@ class Polo extends CoolSprite {
 	}
 	
 	public function load(?Polo:String) {
-		curPolo = Polo ?? curPolo;
+		curPolo = Polo ?? this.curPolo;
 		json = Paths.json('data/polos/' + curPolo);
 		build(json);
 	}
 
 	public function build(json) {
-		if (json != null) {
+		//if (json != null) {
 			flipX = false;
 	
 			poloSounds = new StringMap();
@@ -154,6 +154,6 @@ class Polo extends CoolSprite {
 			}
 			
 			playAnimation("idle");
-		}
+		//}
 	}
 }

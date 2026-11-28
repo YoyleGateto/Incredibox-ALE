@@ -11,7 +11,7 @@ import erick.Utils;
 import flixel.ui.FlxBar;
 
 var camGame = FlxG.camera;
-var IncrediSave = IncrediUtil.getSave();
+var IncrediSave = IncrediUtil.save;
 
 var meta:Dynamic = IncrediUtil.getMetadata();
 var darkMode(get,never):Bool;
@@ -53,6 +53,9 @@ var resetButton:ButtonSprite;
 var homeButton:ButtonSprite;
 var settingsButton:ButtonSprite;
 var recButton:ButtonSprite;
+var timerText:FlxText;
+var titleText:FlxText;
+var authorText:FlxText;
 var emptyPolos:FlxTypedGroup<EmptyPolo> = new FlxTypedGroup<EmptyPolo>();
 var poloIcons:FlxTypedGroup<PoloIcon> = new FlxTypedGroup<PoloIcon>();
 var emptyPolosBlinkSeconds:Array<Float> = [];
