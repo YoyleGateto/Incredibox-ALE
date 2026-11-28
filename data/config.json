@@ -1,0 +1,34 @@
+{
+	"name": "Alpha",
+	"materialColor": "6C6C6C",
+	"coverImage": "cover", // goes "ui/yourimage"
+	"disableDarkMode": false,
+	
+	"bpm": 100,
+	"beats": 8,
+	
+	"poloList": [
+		["beat1", "beat2", "beat3", "beat4", "beat5", "effect1", "effect2", "effect3", "effect4", "effect5"],
+		["melody1", "melody2", "melody3", "melody4", "melody5", "voice1", "voice2", "voice3", "voice4", "voice5"]
+	],
+	
+	"polos": {
+		"xSpacing": 275,
+		"yHeight": 675,
+		// u have to do it manually srry
+		"scale": 0.55,
+	},
+	
+	"bg": {
+		"image": "background", // goes in "ui/yourimage"
+		"alpha": 1,
+		"color": "FFFFFF",
+	},
+	
+	"bars": {
+		"topImage": null, // goes in "ui/yourimage"
+		"bottomImage": null, // goes in "ui/yourimage"
+		"alpha": 1,
+		"color": "FFFFFF",
+	},
+}

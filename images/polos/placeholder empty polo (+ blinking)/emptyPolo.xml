@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="emptyPolo.png">
+	<SubTexture name="idle0000" x="694" y="0" width="347" height="543"/>
+	<SubTexture name="blink0000" x="0" y="0" width="347" height="543"/>
+	<SubTexture name="blink0001" x="347" y="0" width="347" height="543"/>
+	<SubTexture name="blink0002" x="1041" y="0" width="347" height="543"/>
+	<SubTexture name="blink0003" x="0" y="0" width="347" height="543"/>
+	<SubTexture name="blink0004" x="0" y="543" width="347" height="543"/>
+	<SubTexture name="blink0005" x="694" y="0" width="347" height="543"/>
+</TextureAtlas>

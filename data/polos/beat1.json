@@ -1,0 +1,45 @@
+{
+	"spritePath": "emptyPolo",
+	"icon": "beat",
+	"scale": 1,
+    "x": 0,
+	"y": 0,
+	"anims": [
+		{
+			"name": "idle",
+			"prefix": "idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"position": [0,0]
+		},
+		{
+			"name": "beat1",
+			"prefix": "idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"position": [0,0]
+		},
+		{
+			"name": "beat2",
+			"prefix": "idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"position": [0,0]
+		},
+	],
+	"sounds": [
+		{
+			"name": "beat1",
+			"path": "beat1A",
+			"volume": 1
+		},
+		{
+			"name": "beat2",
+			"path": "beat1B",
+			"volume": 1
+		}
+	]
+}
