@@ -7,8 +7,8 @@ class CoolSprite extends FlxSprite {
 	public var globalOffset:FlxPoint = FlxPoint.get(0, 0);
 	var animOffsets:StringMap = new StringMap();
 	
-	public function addOffset(Name, ?X, ?Y) {
-		animOffsets.set(Name, {x: X ?? 0, y: Y ?? 0});
+	public function addOffset(Name:String, X:Float = 0.0, Y:Float = 0.0) {
+		animOffsets.set(Name, {x: X, y: Y});
 	}
 	
 	public function resetOffsets() {
@@ -51,14 +51,14 @@ class CoolSprite extends FlxSprite {
     public function applyOffset(?Base:Dynamic) {
         var pos = Base ?? getAnimOffset();
 
-        var sx = pos.x ?? 0;
-        var sy = pos.y ?? 0;
+        var sx = (pos.x ?? 0) * scale.x;
+        var sy = (pos.y ?? 0) * scale.y;
         
         sx += globalOffset.x;
         sy += globalOffset.y;
         
-        offset.x = sx * scale.x;
-        offset.y = sy * scale.y;
+        offset.x = sx;
+        offset.y = sy;
     }
     
     override function updateHitbox()
@@ -69,6 +69,11 @@ class CoolSprite extends FlxSprite {
 	    	globalOffset.set(offset.x, offset.y);
 	    	applyOffset();
         }
+    }
+    
+    override function update(elapsed:Float)
+    {
+    	super.update(elapsed);
     }
     
     override function destroy()

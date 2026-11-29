@@ -17,7 +17,7 @@ class Polo extends CoolSprite {
 	
 	public var poloSounds:StringMap;
 	
-	public var poloSlot:EmptyPolo; 
+	public var poloSlot:Null<EmptyPolo>; 
 	public var poloID:Int = 0; // only for deh tweens
 	
 	public var enabled:Bool = false;
@@ -58,7 +58,7 @@ class Polo extends CoolSprite {
 		
 	}
 
-	override function update(elapsed:Float) {
+	override public function update(elapsed:Float) {
 		if (!ignorePoloSlots) {
 			if (enabled) {
 				if (poloSlot == null) {

@@ -10,7 +10,7 @@ import incredibox.IncrediUtil;
 import erick.Utils;
 import flixel.ui.FlxBar;
 
-var camGame = FlxG.camera;
+var camaraMolona = FlxG.camera;
 var IncrediSave = IncrediUtil.save;
 
 var meta:Dynamic = IncrediUtil.getMetadata();
@@ -94,7 +94,7 @@ function closeMenu() {
 
 function postCreate() {
 	
-	FlxG.camera.flash(FlxColor.BLACK,0.5);
+	camaraMolona.flash(FlxColor.BLACK,0.5);
 	
 	var bottomBarImage = meta.bars.bottomImage;
 	var topBarImage = meta.bars.topImage;
@@ -210,6 +210,7 @@ function postCreate() {
 			add(polo);
 			polos.push(polo);
 			var icon = new PoloIcon(((FlxG.width-(100*9))/2)+(50*(a-0.5))+(95*b), bottomBarY+20+(100*a), polo);
+			icon.polo = polo;
 			icon.setGraphicSize(80,80);
 			icon.updateHitbox();
 			poloIcons.add(icon);
@@ -274,9 +275,9 @@ function updateVisuals() {
 }
 
 function onUpdate(e) {
-	camGame.zoom = CoolUtil.fpsLerp(camGame.zoom, 1, 0.05);
-	camGame.scroll.x = CoolUtil.fpsLerp(camGame.scroll.x, IncrediSave.data.camMouseMovement ? (FlxG.mouse.x-FlxG.width/2)*0.01 : 0, 0.05);
-	camGame.scroll.y = CoolUtil.fpsLerp(camGame.scroll.y, IncrediSave.data.camMouseMovement ? (FlxG.mouse.y-FlxG.width/2)*0.01 : 0, 0.05);
+	camaraMolona.zoom = CoolUtil.fpsLerp(camaraMolona.zoom, 1, 0.05);
+	camaraMolona.scroll.x = CoolUtil.fpsLerp(camaraMolona.scroll.x, IncrediSave.data.camMouseMovement ? (FlxG.mouse.x-FlxG.width/2)*0.01 : 0, 0.05);
+	camaraMolona.scroll.y = CoolUtil.fpsLerp(camaraMolona.scroll.y, IncrediSave.data.camMouseMovement ? (FlxG.mouse.y-FlxG.width/2)*0.01 : 0, 0.05);
 	
 	updateVisuals();
 	
@@ -318,7 +319,7 @@ function onUpdate(e) {
 								p.poloSlot = null;
 								p.update(e); 
 							}
-							camGame.fade(FlxColor.BLACK,0.5);
+							camaraMolona.fade(FlxColor.BLACK,0.5);
 							new FlxTimer().start(0.5, () -> CoolUtil.switchState(new CustomState("MenuState"), true, true));
 						} else {
 							for (polo in polos)
@@ -364,7 +365,7 @@ function onUpdate(e) {
 	
 	if (isPlaying) {
 		if (beforeBeatElapsed > 1) {
-			animIndice = Math.floor((beatElapsed/beatLength)*8);
+			var animIndice = Math.floor((beatElapsed/beatLength)*8);
 			resetButton.animation.play("beat"+curSection+"_"+animIndice);
 		} else {
 			resetButton.animation.play("enabled");
@@ -409,6 +410,7 @@ function onUpdate(e) {
 					if (icon.holding && FlxG.mouse.justReleased && icon.overlaps(polo) && icon.y < bottomBarY && !isTaken) {
 						polo2.poloSlot = polo;
 						polo2.poloID = i; // only for deh tweens
+						
 					}
 					if (icon.holding && icon.overlaps(polo) && icon.y < bottomBarY && canColorItWhite && !isTaken) {
 						color = FlxColor.WHITE;

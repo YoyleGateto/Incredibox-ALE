@@ -1,6 +1,5 @@
 import flixel.util.FlxSave;
 import openfl.system.Capabilities;
-import haxe.Json;
 
 var defaultSettings = [
 	"darkMode" => false,
@@ -13,7 +12,7 @@ function setGameResolution(realWidth:Int, realHeight:Int, ?keepScale:Bool = fals
     CoolUtil.resizeGame(width, height);
 }
 
-if (CoolVars.mobile) {
+if (CoolVars.touch) {
 	setGameResolution(Capabilities.screenResolutionX, Capabilities.screenResolutionY, true);
 }
 
@@ -23,7 +22,7 @@ function onDestroy() {
 
 function onHotReloadingConfig()
 {
-    for (folder in ['scripts/classes', 'scripts/classes/gato', 'scripts/classes/gato/ui', 'scripts/classes/incredibox'])
+    for (folder in ['scripts/classes', 'scripts/classes/erick', 'scripts/classes/incredibox'])
         for (file in Paths.readDirectory(folder))
             addHotReloadingFile(folder + '/' + file);
 }

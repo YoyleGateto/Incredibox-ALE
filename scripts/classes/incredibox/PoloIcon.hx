@@ -9,6 +9,7 @@ class PoloIcon extends FlxSprite {
 	function set_polo(val:Polo):Polo
 	{
 		loadGraphic(Paths.image("icons/" + val.icon));
+		polo = val;
 		return val;
 	}
 	public var holding:Bool = false;
