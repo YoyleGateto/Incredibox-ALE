@@ -283,14 +283,14 @@ function onUpdate(e) {
 	
 	if (isPlayingMix) {
 		isPlaying = true;
-		beforeBeatElapsed = beforeBeatElapsed < 0.5 ? 0.5 : beforeBeatElapsed;
+		beforeBeatElapsed = beforeBeatElapsed < 0.03 ? 0.03 : beforeBeatElapsed;
 	} else {
 		var isPlayin = false;
 		for (p in polos) if (p.enabled) isPlayin = true;
 		isPlaying = isPlayin;
 	}
 	
-	if (beforeBeatElapsed >= 1 && isPlaying && isRecording) {
+	if (beforeBeatElapsed >= 0.03 && isPlaying && isRecording) {
 		mixData.length += e;
         timerText.text = "[" + time(mixData.length) + "]";
 	} else if (beforeBeatElapsed >= 1 && isPlayingMix && isPlaying) {
@@ -359,7 +359,7 @@ function onUpdate(e) {
 			isRecording = shouldStopRecordMode = false;
 			mixData.length = (beatLength * mixData.sections.length);
 			mixData.sections.push(0);
-			openSubState(new CustomSubState("MixSaveSubState", [mixData]));
+			CoolUtil.openSubState(new CustomSubState("UIWindow", ["Save Mix", 960, 520, "MixSaveSubState", mixData]));
 		}
 	}
 	

@@ -1,42 +1,67 @@
-import gato.ui.UIButton;
-import gato.ui.UIVars;
-import gato.GatoUtil;
+import erick.ui.UIButton;
+import erick.ui.UIUtil;
+
+var subCam:Camera;
+var alphaTween:FlxTween;
+var txt:FlxText;
+var box:FlxSprite;
+var bar:FlxSprite;
+var label:FlxText;
 
 var data = {};
-function new(iconPath, label, message, buttons)
+function new(?iconPath, ?label, ?message, ?buttons)
 	data = {
 		label: label ?? "Label",
 		txt: message ?? "Message",
-		btn: buttons ?? [],
-		icon: iconPath ?? "appIcon",
+		btn: buttons ?? [
+			{
+				name: "Close",
+				callback: close
+			}
+		],
 	};
-var substateCam:FlxCamera = new FlxCamera();
 
-function onCreate() {
+function postCreate() {
+	subCam = new Camera();
+	subCam.bgColor = 0xAA000000;
+	FlxG.cameras.add(subCam, false);
 	
-	FlxG.cameras.add(substateCam, false).bgColor = 0x88000000;
-	substateCam.alpha = 0;
-	alphaTween = FlxTween.tween(substateCam, {alpha: 1}, 0.5);
+	subCam.alpha = 0;
+	subCam.zoom = 0.01;
+	alphaTween = FlxTween.tween(subCam, {zoom: 1, alpha: 1}, 0.5, {ease: FlxEase.backOut});
 	
-	spr = new FlxSprite(30,30).loadGraphic(Paths.image(data.icon));
-	spr.setGraphicSize(100,100);
-	spr.updateHitbox();
-	spr.camera = substateCam;
-	add(spr);
+	txt = new FlxText(0,0,640,data.txt).setFormat(UIUtil.font, 30, FlxColor.WHITE, "left");
+	txt.color = UIUtil.textColor;
+	txt.screenCenter();
+	txt.camera = subCam;
 	
-	label = new FlxText(150,30,0,data.label).setFormat(UIVars.font, 30, FlxColor.WHITE, "left");
-	label.camera = substateCam;
+	box = new FlxSprite(txt.x - 20, txt.y - 20 - UIUtil.roundedSize);
+	UIUtil.roundedRectGraphic(box, txt.width + 40, txt.height + 100 + UIUtil.roundedSize, [0,0,UIUtil.roundedSize,UIUtil.roundedSize]);
+	box.color = UIUtil.mainColor;
+	box.camera = subCam;
+	
+	bar = new FlxSprite(box.x, box.y - UIUtil.roundedSize);
+	UIUtil.roundedRectGraphic(bar, box.width, 50, UIUtil.roundedSize, FlxColor.GRAY);
+	bar.color = UIUtil.mainColor;
+	bar.camera = subCam;
+	
+	label = new FlxText(bar.x + 10, bar.y + 10, 0, data.label).setFormat(UIUtil.font, 30, FlxColor.WHITE, "left");
+	label.camera = subCam;
+	
+	add(box);
+	add(bar);
 	add(label);
-	
-	txt = new FlxText(0,150,FlxG.width,data.txt).setFormat(UIVars.font, 30, FlxColor.WHITE, "center");
-	txt.camera = substateCam;
 	add(txt);
 	
 	for (i => btn in data.btn) {
-		var btn = new UIButton(10+(250*i),FlxG.height-60,240,50, btn.name, btn.callback ?? null);
-		btn.camera = substateCam;
+		var btn = new UIButton(box.x + 10 + (250*i), (box.y + box.height) - 60, btn.name, btn.callback ?? null, 160, 50);
+		btn.camera = subCam;
 		add(btn);
 	}
+	
+	UIUtil.playSnd("popup");
 }
 
-function onDestroy() substateCam.alpha = 0;
+function onDestroy() {
+	subCam.alpha = 0;
+}

@@ -6,6 +6,20 @@ import flixel.util.FlxSpriteUtil;
 import flixel.util.FlxGradient;
 
 class Utils {
+	public static function takeScreenshot(?fileName:String)
+	{
+		if (!FileSystem.exists("screenshots"))
+	        FileSystem.createDirectory("screenshots");
+	    
+	    var width = FlxG.stage.stageWidth;
+	    var height = FlxG.stage.stageHeight;
+	    
+	    var bitmap = new BitmapData(width, height, true, FlxColor.BLACK);
+		bitmap.draw(FlxG.stage);
+	    var byteArray = bitmap.encode(bitmap.rect, new openfl.display.PNGEncoderOptions());
+	    File.saveBytes("screenshots/" + (fileName ?? ("Screenshot_" + Date.now().toString().replace(":", "-").replace("-", "_") + ".png")), byteArray);
+	}
+	
 	public static function inverseLerp(a, b, x) {
 		return (x-a) / (b-a);
     }
