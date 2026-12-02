@@ -16,7 +16,7 @@ class OptionText extends FlxText
 	public var strings = ["A", "B", "C"];
 	public var func:Void -> Void;
 	
-	override function new(DisplayName:String = "Example", ?Type:String = "", ?Data:Dynamic, ?Save:Dynamic = DeltaFlixelOptions.data, ?Name:String = "example")
+	override function new(DisplayName:String = "Example", ?Type:String = "", ?Data:Dynamic, ?Save:Dynamic = IncrediUtil.save.data, ?Name:String = "example")
 	{
 		super();
 		setFormat(Paths.font("vcr-med.ttf"), 50, FlxColor.WHITE, "center");

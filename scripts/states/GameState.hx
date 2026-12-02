@@ -7,10 +7,12 @@ import incredibox.ButtonSprite;
 import incredibox.PoloIcon;
 import incredibox.Polo;
 import incredibox.IncrediUtil;
+import incredibox.MusicInfo;
 import erick.Utils;
 import flixel.ui.FlxBar;
 
-var camaraMolona = FlxG.camera;
+var gameCam = new Camera();
+
 var IncrediSave = IncrediUtil.save;
 
 var meta:Dynamic = IncrediUtil.getMetadata();
@@ -19,7 +21,7 @@ function get_darkMode()
 	return (meta.lockDarkMode != null && meta.lockDarkMode == true) ? false : IncrediSave.data.darkMode;
 var beatLength(get,never);
 function get_beatLength()
-	return (60 / meta.bpm) * meta.beats;
+	return MusicInfo.crochet * meta.beats;
 	
 public var bottomBarY = 0;
 
@@ -93,8 +95,9 @@ function closeMenu() {
 }
 
 function postCreate() {
+	FlxG.cameras.reset(gameCam);
 	
-	camaraMolona.flash(FlxColor.BLACK,0.5);
+	gameCam.flash(FlxColor.BLACK,0.5);
 	
 	var bottomBarImage = meta.bars.bottomImage;
 	var topBarImage = meta.bars.topImage;
@@ -108,6 +111,7 @@ function postCreate() {
 	} else {
 		bg.makeGraphic(FlxG.width, FlxG.height, FlxColor.GRAY);
 	}
+	bg.cameras = [gameCam];
 	add(bg);
 	topBar = new FlxSprite();
 	if (topBarImage != null) {
@@ -209,7 +213,7 @@ function postCreate() {
 			polo.updateHitbox();
 			add(polo);
 			polos.push(polo);
-			var icon = new PoloIcon(((FlxG.width-(100*9))/2)+(50*(a-0.5))+(95*b), bottomBarY+20+(100*a), polo);
+			var icon = new PoloIcon(((FlxG.width-(95*9))/2)+(50*(a-1))+(95*b), bottomBarY+20+(100*a), polo);
 			icon.polo = polo;
 			icon.setGraphicSize(80,80);
 			icon.updateHitbox();
@@ -247,10 +251,7 @@ function postCreate() {
 	add(titleText);
 	add(authorText);
 	
-	/*s = new FlxSprite();
-	s.loadGraphic(Paths.image("shot"));
-	s.alpha = 0.2;
-	add(s);*/
+	
 	
 }
 
@@ -274,10 +275,34 @@ function updateVisuals() {
 	bg.alpha = meta.bg.alpha;
 }
 
+var onSolo = false;
+function soloUpdate()
+{
+	if (onSolo)
+	{
+		for (polo in polos) 
+			polo.mute = !polo.solo;
+			
+		var stillSolo = false;
+		for (polo in polos) 
+			if (polo.solo) stillSolo = true;
+			
+		if (!stillSolo && onSolo)
+		{
+			for (polo in polos) polo.mute = false;
+			onSolo = false;
+		}
+	} else {
+		for (polo in polos) 
+			if (polo.solo && !onSolo) onSolo = true;
+	}
+}
+
+var curHold:Null<PoloIcon> = null;
 function onUpdate(e) {
-	camaraMolona.zoom = CoolUtil.fpsLerp(camaraMolona.zoom, 1, 0.05);
-	camaraMolona.scroll.x = CoolUtil.fpsLerp(camaraMolona.scroll.x, IncrediSave.data.camMouseMovement ? (FlxG.mouse.x-FlxG.width/2)*0.01 : 0, 0.05);
-	camaraMolona.scroll.y = CoolUtil.fpsLerp(camaraMolona.scroll.y, IncrediSave.data.camMouseMovement ? (FlxG.mouse.y-FlxG.width/2)*0.01 : 0, 0.05);
+	gameCam.zoom = CoolUtil.fpsLerp(gameCam.zoom, 1, 0.05);
+	gameCam.scroll.x = CoolUtil.fpsLerp(gameCam.scroll.x, IncrediSave.data.camMouseMovement ? (FlxG.mouse.x-FlxG.width/2)*0.01 : 0, 0.05);
+	gameCam.scroll.y = CoolUtil.fpsLerp(gameCam.scroll.y, IncrediSave.data.camMouseMovement ? (FlxG.mouse.y-FlxG.width/2)*0.01 : 0, 0.05);
 	
 	updateVisuals();
 	
@@ -307,8 +332,9 @@ function onUpdate(e) {
 			shouldStopRecordMode = true;
 		beforeBeatElapsed += e;
 		if (beforeBeatElapsed >= 0.03) {
+			MusicInfo.curPos = beatElapsed;
 			if (beatElapsed <= beatLength) {
-				if (beatElapsed % (60 / meta.bpm) <= 0.05 && IncrediSave.data.camBop) cam.zoom = 1.01;
+				if (beatElapsed % MusicInfo.crochet <= 0.05 && IncrediSave.data.camBop) cam.zoom = 1.01;
 				if (beatElapsed == 0) {
 					if(IncrediSave.data.camBop) cam.zoom = 1.01;
 					if (isPlayingMix) {
@@ -319,7 +345,7 @@ function onUpdate(e) {
 								p.poloSlot = null;
 								p.update(e); 
 							}
-							camaraMolona.fade(FlxColor.BLACK,0.5);
+							gameCam.fade(FlxColor.BLACK,0.5);
 							new FlxTimer().start(0.5, () -> CoolUtil.switchState(new CustomState("MenuState"), true, true));
 						} else {
 							for (polo in polos)
@@ -349,7 +375,7 @@ function onUpdate(e) {
 				}
 				beatElapsed += e;
 			} else {
-				beatElapsed = 0;
+				beatElapsed = MusicInfo.curPos = 0;
 				curSection = (curSection + 1) % 2;
 			}
 		}
@@ -377,9 +403,38 @@ function onUpdate(e) {
 	}
 	
 	blinkElapsed += e;
-	var canColorItWhite = true;
 	
-	for (i => polo in emptyPolos) {
+	var canGlow = true;
+	if (curHold != null) {
+		var charPolo = curHold.polo;
+		if (charPolo.poloSlot == null) {
+			if (!isPlayingMix) for (polo in emptyPolos) {
+				var color = FlxColor.GRAY;
+				if (curHold.overlaps(polo) && curHold.y < bottomBarY && polo.enabled && canGlow) {
+					if (FlxG.mouse.justReleased)
+					{
+						charPolo.poloSlot = polo;
+						charPolo.poloID = emptyPolos.indexOf(polo); // only for deh tweens
+					}		
+					color = FlxColor.WHITE;
+					canGlow = false;
+				}
+				polo.color = color;
+			}
+		}
+		if (!curHold.holding)
+			curHold = null;
+	} else {
+		for (polo in emptyPolos)
+			polo.color = FlxColor.GRAY;
+		for (icon in poloIcons.members) if(icon.holding)
+		{
+			curHold = icon;
+			debugTrace("PoloIcon");
+		}
+	}
+	
+	for (polo in emptyPolos) {
 		var needToEnable = true;
 		for (polo2 in polos) {
 			if (polo2.poloSlot == polo) {
@@ -392,57 +447,27 @@ function onUpdate(e) {
 		}
 		if (needToEnable && !polo.enabled) {
 			polo.enabled = true;
-			polo.timer = new FlxTimer().start(0.5 + (0.025*i), () -> {
+			polo.timer = new FlxTimer().start(0.5 + (0.025 * emptyPolos.indexOf(polo)), () -> {
 				polo.tween = FlxTween.tween(polo, {y: polo.activeY}, 0.5, {ease: FlxEase.backOut});
 			});
-		}
-		if (!isPlayingMix) {
-			var color = FlxColor.GRAY;
-			for (icon in poloIcons.members) {
-				var polo2 = icon.polo;
-				if (polo2.poloSlot == null) {
-					var isTaken = false;
-					for (polo3 in polos) {
-						if (polo3.poloSlot == polo) {
-							isTaken = true;
-						}
-					}
-					if (icon.holding && FlxG.mouse.justReleased && icon.overlaps(polo) && icon.y < bottomBarY && !isTaken) {
-						polo2.poloSlot = polo;
-						polo2.poloID = i; // only for deh tweens
-						
-					}
-					if (icon.holding && icon.overlaps(polo) && icon.y < bottomBarY && canColorItWhite && !isTaken) {
-						color = FlxColor.WHITE;
-						canColorItWhite = false;
-					}
-				}
-			}
-			polo.color = color;
-		} else {
-			polo.color = FlxColor.GRAY;
 		}
 		if (blinkElapsed >= polo.blinkWait) {
 			polo.playAnimation("blink");
 			blinkElapsed = 0;
-			for (polo in emptyPolos) {
-				polo.blinkWait = FlxG.random.int(1,5);
-			}
+			polo.blinkWait = FlxG.random.int(1,5);
 		}
 	}
 	
-	for (polo in polos) {
+	for (polo in polos) 
 		polo.input = !isPlayingMix;
-	}
+	soloUpdate();
 	
-	for (b in [resetButton, recButton]) {
+	for (b in [resetButton, recButton]) 
 		b.visible = !isPlayingMix;
-	}
 	
 	bar.visible = isPlayingMix;
 	recButton.enabled = !isPlayingMix;
 	
-	for (icon in poloIcons.members) {
+	for (icon in poloIcons.members)
 		icon.visible = icon.active = !isPlayingMix;
-	}
 }

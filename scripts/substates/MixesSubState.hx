@@ -1,5 +1,5 @@
 import incredibox.MixText;
-import gato.ui.UIButton;
+import erick.ui.UIButton;
 import sys.FileSystem;
 
 var mixes = Paths.readDirectory("mixes", "unique");
@@ -12,53 +12,56 @@ if (mixes.length > 0) {
 	}
 }
 
-var substateCam:FlxCamera = new FlxCamera();
+var subCam:Camera = new Camera();
 var alphaTween:FlxTween;
+var scrollTween:FlxTweem;
 var curSelected:Int = 0;
-
-var authorText = null;
+var emptyText:FlxText;
+var authorText:FlxText;
+var backButton:UIButton;
+var delButton:UIButton;
 
 function onCreate() {
 	FlxG.state.persistentUpdate = !(FlxG.state.persistentDraw = true);
 	
-	FlxG.cameras.add(substateCam, false).bgColor = 0x88000000;//darkMode ? 0x88000000 : 0x88FFFFFF;
-	substateCam.alpha = 0;
-	substateCam.scroll.y = -60;
-	alphaTween = FlxTween.tween(substateCam, {alpha: 1}, 0.5, {ease: FlxEase.expoOut});
-	scrollTween = FlxTween.tween(substateCam.scroll, {y: 0}, 0.5, {ease: FlxEase.expoOut});
+	FlxG.cameras.add(subCam, false).bgColor = 0x88000000;//darkMode ? 0x88000000 : 0x88FFFFFF;
+	subCam.alpha = 0;
+	subCam.scroll.y = -60;
+	alphaTween = FlxTween.tween(subCam, {alpha: 1}, 0.5, {ease: FlxEase.expoOut});
+	scrollTween = FlxTween.tween(subCam.scroll, {y: 0}, 0.5, {ease: FlxEase.expoOut});
 	
 	for (i=>text in list) {
 		text.scrollFactor.x = 0;
-		text.cameras = [substateCam];
+		text.cameras = [subCam];
 		add(text);
 	}
 	
 	authorText = new FlxText(20, 20, FlxG.width-40, "").setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, "right");
 	authorText.fieldWidth = FlxG.width-40;
-	authorText.cameras = [substateCam];
+	authorText.cameras = [subCam];
 	add(authorText);
 	
 	emptyText = new FlxText(0, (FlxG.height - 32) / 2, FlxG.width, "No Mixes Found!").setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, "center");
-	emptyText.cameras = [substateCam];
+	emptyText.cameras = [subCam];
 	add(emptyText);
 	
-	backButton = new UIButton(25, 25, 75, 75, "<", () -> {
+	backButton = new UIButton(25, 25, "<", () -> {
 		end();
-	});
+	}, 75, 75);
 	backButton.text.size = 50;
-	backButton.cameras = [substateCam];
+	backButton.cameras = [subCam];
 	add(backButton);
 	
-	delButton = new UIButton(backButton.x + 100, 25, 75, 75, "Del", () -> {
+	delButton = new UIButton(backButton.x + 100, 25, "Del", () -> {
 		if (list.length > 0) {
 			FileSystem.deleteFile("mods/"+Paths.mod+"/mixes/"+list[curSelected].fileName+".json");
 			var text = list[curSelected];
 			list.remove(text);
 			text.destroy();
 		}
-	});
+	}, 75, 75);
 	delButton.text.size = 25;
-	delButton.cameras = [substateCam];
+	delButton.cameras = [subCam];
 	add(delButton);
 }
 
@@ -90,6 +93,6 @@ function onUpdate() {
 function end() {
 	alphaTween.cancel();
 	scrollTween.cancel();
-	alphaTween = FlxTween.tween(substateCam, {alpha: 0, zoom: 0.75}, 0.2, {ease: FlxEase.backIn, onComplete: () -> close()});
-	scrollTween = FlxTween.color(substateCam.bgColor, FlxColor.TRANSPARENT, 0.1, {ease: FlxEase.backIn});
+	alphaTween = FlxTween.tween(subCam, {alpha: 0, zoom: 0.75}, 0.2, {ease: FlxEase.backIn, onComplete: () -> close()});
+	scrollTween = FlxTween.color(subCam.bgColor, FlxColor.TRANSPARENT, 0.1, {ease: FlxEase.backIn});
 }

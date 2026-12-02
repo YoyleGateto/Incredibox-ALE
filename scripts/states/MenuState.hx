@@ -3,6 +3,7 @@ import incredibox.IncrediUtil;
 import incredibox.MaterialButton;
 
 var stopInput = true;
+var gameCam = new Camera();
 var meta = IncrediUtil.getMetadata();
 var cover:FlxSprite;
 var grads:FlxSprite;
@@ -11,8 +12,10 @@ var play:MaterialButton;
 var menu:MaterialButton;
 var mix:MaterialButton;
 
-function onCreate() {	
-	game.camGame.zoom = 1.5;
+function postCreate() {	
+	FlxG.cameras.reset(gameCam);
+	
+	gameCam.zoom = 1.5;
 	FlxG.camera.flash(FlxColor.BLACK,0.5);
 	
 	var coverImage = meta.coverImage;

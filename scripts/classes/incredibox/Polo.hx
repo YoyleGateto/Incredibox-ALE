@@ -4,6 +4,7 @@ import flixel.math.FlxPoint;
 import incredibox.IncrediUtil;
 import erick.CoolSprite;
 import incredibox.EmptyPolo;
+import incredibox.MusicInfo;
 import haxe.ds.StringMap;
 
 class Polo extends CoolSprite {
@@ -22,6 +23,9 @@ class Polo extends CoolSprite {
 	
 	public var enabled:Bool = false;
 	public var mute:Bool = false;
+	public var solo:Bool = false;
+	public var stopSolo:Bool = false;
+	public var soloTimer:Float = 0;
 	public var ignorePoloSlots:Bool = false;
 	public var input:Bool = true;
 	
@@ -65,14 +69,36 @@ class Polo extends CoolSprite {
 					FlxTimer.wait((0.025 * poloID), () -> {
 						tween = FlxTween.tween(this, {y: inactiveY + pos.y}, 0.5, {ease: FlxEase.quintIn});
 					});
-					enabled = mute = false;
+					enabled = mute = solo = false;
 				} else {
+					if(stopSolo && MusicInfo.curPos % MusicInfo.stepCrochet <= 0.05)
+					{ 
+						solo = false;
+						stopSolo = false;
+					}
 					if (CoolVars.touch) {
+						for (t in FlxG.swipes)
+							if ((t.endPosition.y - t.startPosition.y) > 150 && t.startPosition.x >= x && t.startPosition.x <= x+width && t.startPosition.y >= y && t.startPosition.y <= y+height && input) poloSlot = null;
 						for (t in FlxG.touches.list) {
-							if (t.justReleased && t.overlaps(this) && input) this.mute = !this.mute;
-						}
-						for (t in FlxG.swipes) {
-							if ((t.endPosition.y - t.startPosition.y) > 250 && t.startPosition.x >= x && t.startPosition.x <= x+width && t.startPosition.y >= y && t.startPosition.y <= y+height && input) poloSlot = null;
+							if (poloSlot != null && t.justReleased && t.overlaps(this) && input) {
+								if (solo)
+									stopSolo = true;
+								else
+								{
+									this.mute = !this.mute;
+									debugTrace(mute);
+								}
+							} else if (poloSlot != null && t.pressed && t.overlaps(this) && input) {
+								if(MusicInfo.curPos % (MusicInfo.crochet / 2) <= 0.05)
+								{
+									if (!t.justPressed)
+									{
+										solo = true;
+										mute = false;
+										soloTimer = 0;
+									}
+								}
+							}
 						}
 					} else {
 						if (FlxG.mouse.justReleased && FlxG.mouse.overlaps(this) && input) poloSlot = null;
@@ -80,6 +106,7 @@ class Polo extends CoolSprite {
 					color = mute ? 0xFF555555 : FlxColor.WHITE;
 				}
 			} else {
+				mute = solo = false;
 				if (poloSlot != null) {
 					if (tween != null) tween.cancel();
 					inactiveY = poloSlot.inactiveY;
